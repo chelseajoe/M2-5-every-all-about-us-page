@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>All About Us – every class</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F7F5FF;--card:#fff;--text:#2A2A35;--muted:#6A6A7C;--line:#E6E3F2;
+--pink:#F9579A;--yellow:#F4B414;--blue:#4FA0F7;--purple:#A07CF2;--green:#3CC795;--pink-soft:#FFE4EF;
+--ui:"Fredoka","Nunito","Segoe UI",system-ui,sans-serif;box-sizing:border-box;
+padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#16151F;--card:#211F2C;--text:#EEEDF5;--muted:#B7B5C9;--line:#34313F;
+--pink:#FF8DBE;--yellow:#FFC83A;--blue:#7DBBFF;--purple:#BFA3FF;--green:#5EE3B2;--pink-soft:#43213A}}
+*,*::before,*::after{box-sizing:inherit}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--ui);display:flex;flex-direction:column}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:8px}
+header{padding:18px 18px 10px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px}
+.title{font-weight:700;font-size:clamp(1.8rem,5vw,2.6rem);line-height:1;margin:0}
+.title span:nth-child(5n+1){color:var(--pink)}.title span:nth-child(5n+2){color:var(--yellow)}.title span:nth-child(5n+3){color:var(--blue)}
+.title span:nth-child(5n+4){color:var(--purple)}.title span:nth-child(5n+5){color:var(--green)}
+.sub{color:var(--muted);margin:0;font-size:.95rem}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:0 18px 12px;border-bottom:1.5px solid var(--line)}
+.tab{font:inherit;font-weight:600;font-size:1.02rem;border:2px solid var(--line);background:var(--card);color:var(--text);border-radius:14px;padding:7px 14px;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}
+.tab small{font-weight:400;font-size:.75rem;color:var(--muted)}
+.tab[aria-current="true"]{border-color:var(--pink);background:var(--pink-soft)}
+.tab:hover{border-color:var(--blue)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 18px}
+.bar .now{font-weight:600}
+.bar a{font-weight:500;color:var(--text);background:var(--yellow);border-radius:999px;padding:6px 14px;text-decoration:none}
+.bar .url{color:var(--muted);font-size:.85rem;word-break:break-all}
+main{flex:1;min-height:0;padding:0 18px 18px}
+iframe{width:100%;height:100%;min-height:70vh;border:1.5px solid var(--line);border-radius:18px;background:var(--card)}
+</style>
+</head>
+<body>
+<header>
+  <h1 class="title" aria-label="All About Us"><span>A</span><span>l</span><span>l</span> <span>A</span><span>b</span><span>o</span><span>u</span><span>t</span> <span>U</span><span>s</span></h1>
+  <p class="sub">Every class’s All About Me page in one place. Pick a class to see it.</p>
+</header>
+<nav id="tabs" aria-label="Choose a class"></nav>
+<div class="bar"><span class="now" id="now"></span><a id="open" href="#" target="_blank" rel="noopener">Open in a new tab ↗</a><span class="url" id="url"></span></div>
+<main><iframe id="frame" title="Class page"></iframe></main>
+<script>
+/* Each class page lives at the same address with only the class number changed. */
+const BASE = "https://chelseajoe.github.io/";
+const SUFFIX = "_all_about_me/";
+const CLASSES = ["2-10", "2-11", "2-12", "2-13", "3-10", "3-11", "3-12", "3-13", "5-11"];
+const COUNTS = {"2-10": 29, "2-11": 20, "2-12": 41, "2-13": 24, "3-10": 23, "3-11": 33, "3-12": 34, "3-13": 23, "5-11": 30};
+const urlFor = c => BASE + c + SUFFIX;
+const tabs = document.getElementById('tabs'), frame = document.getElementById('frame');
+CLASSES.forEach(c => {
+  const b = document.createElement('button'); b.className = 'tab'; b.type = 'button'; b.dataset.c = c;
+  b.append(document.createTextNode('ม.' + c.replace('-', '/')));
+  const s = document.createElement('small'); s.textContent = (COUNTS[c] || '') + ' students'; b.append(s);
+  b.onclick = () => show(c); tabs.append(b);
+});
+function show(c){
+  const u = urlFor(c);
+  frame.src = u; frame.title = 'Class ' + c.replace('-', '/') + ' All About Me page';
+  document.getElementById('open').href = u;
+  document.getElementById('url').textContent = u;
+  document.getElementById('now').textContent = 'Class ' + c.replace('-', '/');
+  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-current', String(t.dataset.c === c)));
+  try { history.replaceState(null, '', '#' + c); } catch(e) {}
+}
+const start = location.hash.slice(1);
+show(CLASSES.includes(start) ? start : CLASSES[0]);
+</script>
+</body>
+</html>
